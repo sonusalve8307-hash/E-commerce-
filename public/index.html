@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Book Store</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <span id="username"></span>
+<   <button onclick="logout()">Logout</button>
+    <h1>📚 Book Store</h1>
+
+    <!-- 🔍 Search -->
+    <input 
+        type="text" 
+        id="search" 
+        placeholder="Search books..." 
+        onkeyup="applyFilters()"
+    >
+
+    <!-- 🏷 Category -->
+    <select id="category" onchange="applyFilters()">
+        <option value="all">All Categories</option>
+        <option value="Fiction">Fiction</option>
+        <option value="Self-help">Self-help</option>
+        <option value="Finance">Finance</option>
+        <option value="Fantasy">Fantasy</option>
+        <option value="Motivation">Motivation</option>
+        <option value="Business">Business</option>
+        <option value="Startup">Startup</option>
+        <option value="History">History</option>
+        <option value="Biography">Biography</option>
+    </select>
+
+    <!-- 💰 Sorting -->
+    <select id="sort" onchange="applyFilters()">
+        <option value="">Sort By</option>
+        <option value="low">Price Low → High</option>
+        <option value="high">Price High → Low</option>
+    </select>
+
+    <!-- 🛒 Cart -->
+    <a href="cart.html">🛒 Cart (<span id="count">0</span>)</a>
+</header>
+
+<!-- 📚 Books -->
+<div id="books" class="grid"></div>
+
+<script src="script.js"></script>
+</body>
+</html>

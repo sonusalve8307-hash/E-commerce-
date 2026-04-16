@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Payment</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>Secure Payment 💳</h1>
+</header>
+
+<div class="payment-container">
+
+    <!-- 🛒 ORDER SUMMARY -->
+    <div id="summary"></div>
+
+    <hr>
+
+    <!-- 💳 PAYPAL BUTTON -->
+    <h2>Pay with PayPal</h2>
+
+    <div id="paypal-button-container"></div>
+
+</div>
+
+<!-- ✅ PAYPAL SDK -->
+<script src="https://www.paypal.com/sdk/js?client-id=AZ6A_jnO-P4k94XDnU-nd0zPwQufA3o8bpgIkLNwI3I_hx9wvLfXJaFeeG1NJhMdf46hMS3rDowwO6Ye&currency=INR"></script>
+
+<script src="script.js"></script>
+
+<script>
+let totalAmount = 0;
+
+// 🧾 LOAD ORDER SUMMARY
+function loadSummary() {
+    let user = localStorage.getItem("user") || "guest";
+
+    fetch("/cart?user=" + user)
+    .then(res => res.json())
+    .then(data => {
+
+        let output = "<h3>Order Summary 📦</h3>";
+        totalAmount = 0;
+
+        if (data.length === 0) {
+            output += "<p>No items in cart</p>";
+        } else {
+            data.forEach(item => {
+                let itemTotal = item.price * item.quantity;
+                totalAmount += itemTotal;
+
+                output += `
+                    <div>
+                        ${item.title} × ${item.quantity} = ₹${itemTotal}
+                    </div>
+                `;
+            });
+
+            output += `<h2>Total: ₹${totalAmount}</h2>`;
+        }
+
+        document.getElementById("summary").innerHTML = output;
+    });
+}
+
+loadSummary();
+
+
+// 💳 PAYPAL BUTTON
+paypal.Buttons({
+
+    createOrder: function(data, actions) {
+        return actions.order.create({
+            purchase_units: [{
+                amount: {
+                    value: totalAmount.toString()
+                }
+            }]
+        });
+    },
+
+    onApprove: function(data, actions) {
+        return actions.order.capture().then(function(details) {
+
+            alert("Payment successful by " + details.payer.name.given_name);
+
+            fetch("/checkout", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    user: localStorage.getItem("user")
+                })
+            })
+            .then(() => {
+                window.location.href = "success.html";
+            });
+
+        });
+    }
+
+}).render('#paypal-button-container');
+
+</script>
+
+</body>
+</html>
