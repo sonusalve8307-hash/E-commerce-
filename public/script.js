@@ -14,10 +14,17 @@ let allBooks = [];
 
 if (document.getElementById("books")) {
     fetch("/books")
-    .then(res => res.json())
+    .then(res => {
+        if (!res.ok) throw new Error("Failed to load books");
+        return res.json();
+    })
     .then(data => {
         allBooks = data;
         displayBooks(data);
+    })
+    .catch(err => {
+        console.error("Error loading books:", err);
+        document.getElementById("books").innerHTML = "<p>Error loading books. Check console.</p>";
     });
 }
 
@@ -107,15 +114,28 @@ if (document.getElementById("product")) {
 ========================= */
 function addToCart(id) {
     let user = localStorage.getItem("user") || "guest";
+    console.log("Adding book ID", id, "to cart for user:", user);
 
     fetch("/cart", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ book_id: id, user: user })
     })
-    .then(() => {
-        alert("Added to cart");
+    .then(res => {
+        console.log("Response status:", res.status, res.statusText);
+        if (!res.ok) {
+            throw new Error("Failed to add to cart: " + res.statusText);
+        }
+        return res.text();
+    })
+    .then(data => {
+        console.log("Server response:", data);
+        alert("✅ Added to cart!");
         loadCartBadge();
+    })
+    .catch(err => {
+        console.error("Error:", err);
+        alert("❌ Failed to add to cart. Check console for details.");
     });
 }
 
@@ -124,10 +144,15 @@ function addToCart(id) {
 ========================= */
 function loadCart() {
     let user = localStorage.getItem("user") || "guest";
+    console.log("Loading cart for user:", user);
 
     fetch("/cart?user=" + user)
-    .then(res => res.json())
+    .then(res => {
+        if (!res.ok) throw new Error("Failed to load cart");
+        return res.json();
+    })
     .then(data => {
+        console.log("Cart data:", data);
         let output = "";
         let total = 0;
 
@@ -154,6 +179,10 @@ function loadCart() {
 
         document.getElementById("cart").innerHTML = output;
         document.getElementById("total").innerText = "Total: ₹" + total;
+    })
+    .catch(err => {
+        console.error("Error loading cart:", err);
+        document.getElementById("cart").innerHTML = "<p>Error loading cart. Check console.</p>";
     });
 }
 
@@ -186,10 +215,19 @@ function loadCartBadge() {
     let user = localStorage.getItem("user") || "guest";
 
     fetch("/cart?user=" + user)
-    .then(res => res.json())
+    .then(res => {
+        if (!res.ok) throw new Error("Failed to load cart badge");
+        return res.json();
+    })
     .then(data => {
         if (document.getElementById("count")) {
             document.getElementById("count").innerText = data.length;
+        }
+    })
+    .catch(err => {
+        console.error("Error loading cart badge:", err);
+        if (document.getElementById("count")) {
+            document.getElementById("count").innerText = "0";
         }
     });
 }

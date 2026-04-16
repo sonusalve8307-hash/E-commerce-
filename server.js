@@ -23,6 +23,10 @@ db.connect(err => {
 /* ================= BOOKS ================= */
 app.get("/books", (req, res) => {
     db.query("SELECT * FROM books", (err, result) => {
+        if (err) {
+            console.log(err);
+            return res.status(500).send("Database error");
+        }
         res.json(result);
     });
 });
@@ -30,25 +34,46 @@ app.get("/books", (req, res) => {
 /* ================= ADD TO CART ================= */
 app.post("/cart", (req, res) => {
     const { book_id, user } = req.body;
+    console.log("ADD TO CART - Book ID:", book_id, "User:", user);
 
     db.query(
         "SELECT * FROM cart WHERE book_id = ? AND user = ?",
         [book_id, user],
         (err, result) => {
+            if (err) {
+                console.log("SELECT ERROR:", err);
+                return res.status(500).send("Database error");
+            }
 
             if (result.length > 0) {
                 // 👉 increase quantity
+                console.log("Item exists, increasing quantity");
                 db.query(
                     "UPDATE cart SET quantity = quantity + 1 WHERE book_id = ? AND user = ?",
                     [book_id, user],
-                    () => res.send("Updated")
+                    (err) => {
+                        if (err) {
+                            console.log("UPDATE ERROR:", err);
+                            return res.status(500).send("Database error");
+                        }
+                        console.log("Quantity increased successfully");
+                        res.send("Updated");
+                    }
                 );
             } else {
                 // 👉 new item
+                console.log("New item, inserting into cart");
                 db.query(
                     "INSERT INTO cart (book_id, user, quantity) VALUES (?, ?, 1)",
                     [book_id, user],
-                    () => res.send("Added")
+                    (err) => {
+                        if (err) {
+                            console.log("INSERT ERROR:", err);
+                            return res.status(500).send("Database error");
+                        }
+                        console.log("Item added to cart successfully");
+                        res.send("Added");
+                    }
                 );
             }
 
@@ -64,7 +89,10 @@ app.get("/cart", (req, res) => {
         "SELECT books.*, cart.quantity FROM cart JOIN books ON cart.book_id = books.id WHERE cart.user=?",
         [user],
         (err, result) => {
-            if (err) console.log(err);
+            if (err) {
+                console.log(err);
+                return res.status(500).send("Database error");
+            }
             res.json(result);
         }
     );
@@ -75,7 +103,13 @@ app.put("/cart/increase/:id", (req, res) => {
     db.query(
         "UPDATE cart SET quantity = quantity + 1 WHERE book_id = ?",
         [req.params.id],
-        () => res.send("Increased")
+        (err) => {
+            if (err) {
+                console.log(err);
+                return res.status(500).send("Database error");
+            }
+            res.send("Increased");
+        }
     );
 });
 
@@ -84,7 +118,13 @@ app.put("/cart/decrease/:id", (req, res) => {
     db.query(
         "UPDATE cart SET quantity = quantity - 1 WHERE book_id = ? AND quantity > 1",
         [req.params.id],
-        () => res.send("Decreased")
+        (err) => {
+            if (err) {
+                console.log(err);
+                return res.status(500).send("Database error");
+            }
+            res.send("Decreased");
+        }
     );
 });
 
@@ -93,7 +133,13 @@ app.delete("/cart/:id", (req, res) => {
     db.query(
         "DELETE FROM cart WHERE book_id = ?",
         [req.params.id],
-        () => res.send("Removed")
+        (err) => {
+            if (err) {
+                console.log(err);
+                return res.status(500).send("Database error");
+            }
+            res.send("Removed");
+        }
     );
 });
 
